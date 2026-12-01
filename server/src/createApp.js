@@ -4,9 +4,9 @@ import { getEnv } from './config/env.js'
 import { errorHandler, HttpError, notFoundHandler } from './middleware/errors.js'
 import { healthRouter } from './routes/health.js'
 
-export function createApp() {
+export function createApp(expressFactory = express) {
   const env = getEnv()
-  const app = express()
+  const app = expressFactory()
 
   app.disable('x-powered-by')
   app.use(
@@ -17,7 +17,7 @@ export function createApp() {
       },
     }),
   )
-  app.use(express.json({ limit: '1mb' }))
+  app.use(expressFactory.json({ limit: '1mb' }))
   app.use('/api/v1/health', healthRouter)
   app.use(notFoundHandler)
   app.use(errorHandler)
